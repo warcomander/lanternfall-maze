@@ -1,0 +1,1 @@
+{"description":"Lanternfall Maze — fog, keys, sentinels, timed runs. A make.fun maze game entry.","name":"lanternfall-maze","private":true,"scripts":{"serve":"node serve.ts","test":"node tests/wintest.mjs"},"type":"module"}
