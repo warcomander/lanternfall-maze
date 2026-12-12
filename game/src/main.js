@@ -6,7 +6,7 @@
 // route, starred and scored; flare, hint, chalk, rewind and dash tools
 // change the route at a price. Keyboard, mouse and touch all play.
 
-import { LEVELS, CHARACTERS, levelSeed } from './levels.js';
+import { LEVELS, CHARACTERS, THEMES, SIZES, sizedLevel, levelSeed } from './levels.js';
 import { generateMaze, makeRng, neighboursOf, cellXY } from './maze-generator.js';
 import { bfsPath, blockedDoorEdges, optimalRunSteps, starsForRun, scoreForRun, edgeKey } from './pathfinding.js';
 import { revealAround } from './fog-and-minimap.js';
@@ -26,6 +26,8 @@ class LanternfallGame {
     this.audio = new LanternAudio();
     this.progress = loadProgress();
     this.character = CHARACTERS.find((c) => c.id === this.progress.character) || CHARACTERS[0];
+    this.theme = THEMES.find((th) => th.id === this.progress.theme) || THEMES[0];
+    this.size = SIZES.find((s) => s.id === this.progress.size) || SIZES[1];
     this.audio.muted = Boolean(this.progress.muted);
     this.runSeed = Math.floor(Math.random() * 90000) + 1000;
     this.rng = makeRng(this.runSeed);
@@ -44,7 +46,8 @@ class LanternfallGame {
 
   startLevel(index) {
     this.levelIndex = index;
-    this.level = LEVELS[index];
+    this.level = sizedLevel(LEVELS[index], this.size);
+    this.palette = this.theme.id === 'garden' ? this.level.theme : this.theme;
     this.maze = generateMaze(this.level, levelSeed(index, this.runSeed));
     this.optimal = optimalRunSteps(this.maze);
     this.parSeconds = Math.max(35, this.optimal * 1.15);
@@ -391,6 +394,16 @@ class LanternfallGame {
       this.progress.character = this.character.id;
       storeProgress(this.progress);
       this.audio.chalk();
+    } else if (action.startsWith('theme:')) {
+      this.theme = THEMES.find((th) => th.id === action.slice(6)) || this.theme;
+      this.progress.theme = this.theme.id;
+      storeProgress(this.progress);
+      this.audio.chalk();
+    } else if (action.startsWith('size:')) {
+      this.size = SIZES.find((s) => s.id === action.slice(5)) || this.size;
+      this.progress.size = this.size.id;
+      storeProgress(this.progress);
+      this.audio.chalk();
     } else if (action.startsWith('level:')) {
       this.levelIndex = Number(action.slice(6));
       this.audio.chalk();
@@ -465,7 +478,17 @@ function poseScreenshot(game, shot) {
     revealAround(game, cell, game.level.fog);
   };
 
-  if (shot === 'cover') {
+  if (shot === 'menu') {
+    game.progress.unlocked = 8;
+    game.progress.stars = { 0: 3, 1: 3, 2: 2, 3: 2 };
+    game.character = CHARACTERS[0];
+    game.theme = THEMES.find((th) => th.id === 'canyon');
+    game.size = SIZES.find((s) => s.id === 'grand');
+    game.levelIndex = 2;
+    game.startLevel(2);
+    game.screen = 'menu';
+    game.time = 8.2;
+  } else if (shot === 'cover') {
     game.startLevel(2);
     // Pose mid-garden: near the middle of the route and of the screen.
     let at = Math.floor(game.maze.solution.length * 0.46);
@@ -505,6 +528,8 @@ function poseScreenshot(game, shot) {
     game.say('🗝 Key in paw — the purple door will open!', 999);
     game.time = 20.7;
   } else if (shot === 'sentinel') {
+    game.theme = THEMES.find((th) => th.id === 'neon');
+    game.size = SIZES.find((s) => s.id === 'grand');
     game.startLevel(4);
     const at = Math.floor(game.maze.solution.length * 0.55);
     revealTrail(at);

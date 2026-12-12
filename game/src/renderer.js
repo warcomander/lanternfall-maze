@@ -38,7 +38,7 @@ function hash2(x, y, seed) {
 
 function drawBackground(ctx, game) {
   const grad = ctx.createLinearGradient(0, 0, 0, VIEW_H);
-  grad.addColorStop(0, game.level.theme.sky);
+  grad.addColorStop(0, (game.palette || game.level.theme).sky);
   grad.addColorStop(1, '#0a1024');
   ctx.fillStyle = grad;
   ctx.fillRect(0, 0, VIEW_W, VIEW_H);
@@ -60,13 +60,13 @@ function drawBackground(ctx, game) {
   ctx.beginPath(); ctx.arc(1218, 52, 60, 0, Math.PI * 2); ctx.fill();
   ctx.fillStyle = '#fdf3d0';
   ctx.beginPath(); ctx.arc(1218, 52, 21, 0, Math.PI * 2); ctx.fill();
-  ctx.fillStyle = game.level.theme.sky;
+  ctx.fillStyle = (game.palette || game.level.theme).sky;
   ctx.beginPath(); ctx.arc(1209, 46, 18, 0, Math.PI * 2); ctx.fill();
 }
 
 function drawFloorAndDeco(ctx, game, g) {
   const { maze, level } = game;
-  const theme = level.theme;
+  const theme = game.palette || level.theme;
   for (let y = 0; y < maze.rows; y++) for (let x = 0; x < maze.cols; x++) {
     ctx.fillStyle = (x + y) % 2 ? theme.floorA : theme.floorB;
     ctx.fillRect(g.x + x * g.cell, g.y + y * g.cell, g.cell + 0.5, g.cell + 0.5);
@@ -84,6 +84,28 @@ function drawFloorAndDeco(ctx, game, g) {
         }
         ctx.fillStyle = '#fff7d6';
         ctx.beginPath(); ctx.arc(cx, cy, g.cell * 0.05, 0, Math.PI * 2); ctx.fill();
+      } else if (theme.deco === 'cactus') {
+        ctx.fillStyle = '#2e7d4f';
+        ctx.beginPath(); ctx.roundRect(cx - g.cell * 0.07, cy - g.cell * 0.24, g.cell * 0.14, g.cell * 0.42, g.cell * 0.07); ctx.fill();
+        ctx.beginPath(); ctx.roundRect(cx - g.cell * 0.22, cy - g.cell * 0.12, g.cell * 0.1, g.cell * 0.2, g.cell * 0.05); ctx.fill();
+        ctx.beginPath(); ctx.roundRect(cx + g.cell * 0.12, cy - g.cell * 0.18, g.cell * 0.1, g.cell * 0.24, g.cell * 0.05); ctx.fill();
+        ctx.fillStyle = '#f9a8d4';
+        ctx.beginPath(); ctx.arc(cx, cy - g.cell * 0.27, g.cell * 0.06, 0, Math.PI * 2); ctx.fill();
+      } else if (theme.deco === 'tree') {
+        ctx.fillStyle = '#6e4a26';
+        ctx.fillRect(cx - g.cell * 0.04, cy + g.cell * 0.02, g.cell * 0.08, g.cell * 0.2);
+        ctx.fillStyle = '#3f9e4d';
+        for (const [ox, oy, rr] of [[0, -0.14, 0.2], [-0.14, 0.02, 0.15], [0.14, 0.02, 0.15]]) {
+          ctx.beginPath(); ctx.arc(cx + ox * g.cell, cy + oy * g.cell, rr * g.cell, 0, Math.PI * 2); ctx.fill();
+        }
+        ctx.fillStyle = '#ffd166';
+        ctx.beginPath(); ctx.arc(cx + g.cell * 0.08, cy - g.cell * 0.1, g.cell * 0.04, 0, Math.PI * 2); ctx.fill();
+      } else if (theme.deco === 'neon') {
+        ctx.strokeStyle = r > 0.93 ? '#f0abfc' : '#22d3ee';
+        ctx.lineWidth = Math.max(1.6, g.cell * 0.05);
+        ctx.beginPath(); ctx.arc(cx, cy, g.cell * 0.14, 0, Math.PI * 2); ctx.stroke();
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath(); ctx.arc(cx, cy, g.cell * 0.045, 0, Math.PI * 2); ctx.fill();
       } else if (theme.deco === 'mushroom') {
         ctx.fillStyle = '#e7e5e4';
         ctx.fillRect(cx - g.cell * 0.04, cy, g.cell * 0.08, g.cell * 0.14);
@@ -194,7 +216,7 @@ function drawItemsAndGate(ctx, game, g) {
 
 function drawHedges(ctx, game, g) {
   const { maze, level } = game;
-  const theme = level.theme;
+  const theme = game.palette || level.theme;
   const segments = [];
   for (let y = 0; y < maze.rows; y++) for (let x = 0; x < maze.cols; x++) {
     const id = y * maze.cols + x;

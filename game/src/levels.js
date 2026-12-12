@@ -22,11 +22,41 @@ export const LEVELS = [
 ];
 
 export const CHARACTERS = [
-  { id: 'fox', name: 'Pip the Fox', cloak: '#c1442e', fur: '#f08a3c', belly: '#ffe3c2', ear: '#7a2d1a' },
-  { id: 'cat', name: 'Miso the Cat', cloak: '#31517d', fur: '#8fa3bf', belly: '#eef3fb', ear: '#46586e' },
-  { id: 'owl', name: 'Wren the Owl', cloak: '#5b3a7d', fur: '#b08a5a', belly: '#f3e2c2', ear: '#6e4f2a' },
-  { id: 'mouse', name: 'Nix the Mouse', cloak: '#1f6b57', fur: '#b9b3c9', belly: '#ffffff', ear: '#e58aa5' },
+  { id: 'fox', name: 'Pip the Fox', cloak: '#c1442e', fur: '#f08a3c', belly: '#ffe3c2', ear: '#7a2d1a', earType: 'pointy' },
+  { id: 'cat', name: 'Miso the Cat', cloak: '#31517d', fur: '#8fa3bf', belly: '#eef3fb', ear: '#46586e', earType: 'pointy' },
+  { id: 'owl', name: 'Wren the Owl', cloak: '#5b3a7d', fur: '#b08a5a', belly: '#f3e2c2', ear: '#6e4f2a', earType: 'tuft' },
+  { id: 'mouse', name: 'Nix the Mouse', cloak: '#1f6b57', fur: '#b9b3c9', belly: '#ffffff', ear: '#e58aa5', earType: 'round' },
+  { id: 'rabbit', name: 'Bibi the Rabbit', cloak: '#8a3b5e', fur: '#e8dcc8', belly: '#ffffff', ear: '#f2a7bb', earType: 'long', locked: true },
+  { id: 'dog', name: 'Toto the Dog', cloak: '#7a4a21', fur: '#c98d54', belly: '#f7e3c2', ear: '#6e3f1c', earType: 'floppy', locked: true },
+  { id: 'panda', name: 'Mochi the Panda', cloak: '#2e5e4e', fur: '#f4f1e8', belly: '#ffffff', ear: '#333333', earType: 'round', locked: true },
+  { id: 'frog', name: 'Piko the Frog', cloak: '#38618c', fur: '#7fc46a', belly: '#eef7d8', ear: '#4e8a3f', earType: 'frog', locked: true },
 ];
+
+// Selectable themes: each recolours walls, floor and decorations for the
+// whole run. 'garden' keeps each level's own night-garden palette.
+export const THEMES = [
+  { id: 'garden', name: 'Night Garden', icon: '🌸', sky: '#101a33', floorA: '#2c3a5e', floorB: '#263453', hedge: '#1d6b4f', hedgeTop: '#2f9e6e', hedgeDark: '#123f30', accent: '#ffd166', deco: 'flower' },
+  { id: 'canyon', name: 'Canyon', icon: '🌵', sky: '#2a1408', floorA: '#6e3b22', floorB: '#5f3018', hedge: '#a44a24', hedgeTop: '#d97a3f', hedgeDark: '#6e2c12', accent: '#ffd166', deco: 'cactus' },
+  { id: 'road', name: 'Lantern Road', icon: '🌳', sky: '#0e1c2e', floorA: '#3d4654', floorB: '#333c48', hedge: '#2e6b34', hedgeTop: '#4da653', hedgeDark: '#1c4420', accent: '#ffe08a', deco: 'tree' },
+  { id: 'neon', name: 'Neon Maze', icon: '✨', sky: '#0a0618', floorA: '#1a1033', floorB: '#140b29', hedge: '#0e7c86', hedgeTop: '#22d3ee', hedgeDark: '#083f4a', accent: '#f0abfc', deco: 'neon' },
+];
+
+// Selectable maze sizes scale every level's grid; doors, keys, gems and
+// sentinels stay as designed, solvability is proven by the wintest.
+export const SIZES = [
+  { id: 'cozy', name: 'Cozy', factor: 0.78 },
+  { id: 'classic', name: 'Classic', factor: 1 },
+  { id: 'grand', name: 'Grand', factor: 1.3 },
+];
+
+export function sizedLevel(level, size) {
+  if (!size || size.factor === 1) return level;
+  return {
+    ...level,
+    cols: Math.max(9, Math.round(level.cols * size.factor)),
+    rows: Math.max(7, Math.round(level.rows * size.factor)),
+  };
+}
 
 export function levelSeed(levelIndex, runSeed) {
   return (runSeed * 2654435761 + (levelIndex + 1) * 40503) >>> 0;

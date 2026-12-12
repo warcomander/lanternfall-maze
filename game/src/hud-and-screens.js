@@ -3,7 +3,7 @@
 // route, score, hearts, keys and gems, plus the tool buttons that change
 // the route. Menu, pause, level-clear and victory are parchment cards.
 
-import { CHARACTERS, LEVELS } from './levels.js';
+import { CHARACTERS, LEVELS, THEMES, SIZES, sizedLevel } from './levels.js';
 import { drawKeeper, drawExitGate, drawGoldenKey, drawGem, drawSentinel } from './characters.js';
 import { roundRect, star } from './fog-and-minimap.js';
 
@@ -159,61 +159,157 @@ export function drawStars(ctx, cx, cy, count, size) {
 
 export function drawMenu(ctx, game) {
   ctx.save();
-  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-  ctx.fillStyle = '#ffd166';
-  ctx.font = '900 64px Georgia, serif';
-  ctx.fillText('🏮 LANTERNFALL MAZE', 640, 74);
-  ctx.fillStyle = '#e6ecff';
-  ctx.font = '700 22px Georgia, serif';
-  ctx.fillText('Carry the lantern. Find the key. Dodge the stone owls. Reach the golden gate.', 640, 122);
+  // Blue maze-pattern backdrop behind a cream stitched card.
+  ctx.fillStyle = '#274b8f';
+  ctx.fillRect(0, 0, 1280, 720);
+  ctx.strokeStyle = 'rgba(147,197,253,.28)';
+  ctx.lineWidth = 10; ctx.lineCap = 'round';
+  for (let i = 0; i < 26; i++) {
+    const x = (i * 173) % 1280; const y = (i * 211) % 720;
+    ctx.beginPath();
+    ctx.moveTo(x, y); ctx.lineTo(x + 90, y); ctx.lineTo(x + 90, y + 70); ctx.lineTo(x + 170, y + 70);
+    ctx.stroke();
+  }
+  ctx.fillStyle = '#f7ead0';
+  roundRect(ctx, 60, 26, 1160, 668, 26); ctx.fill();
+  ctx.strokeStyle = '#b98d4f'; ctx.lineWidth = 4; ctx.stroke();
+  ctx.strokeStyle = 'rgba(146,104,52,.65)'; ctx.lineWidth = 2.2;
+  ctx.setLineDash([9, 7]);
+  roundRect(ctx, 74, 40, 1132, 640, 20); ctx.stroke();
+  ctx.setLineDash([]);
 
-  // Character select cards with the real cast.
-  ctx.fillStyle = '#aebadd';
-  ctx.font = '800 16px Verdana, sans-serif';
-  ctx.fillText('CHOOSE YOUR LANTERN KEEPER', 640, 166);
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillStyle = '#7a4a12';
+  ctx.font = '900 46px Georgia, serif';
+  ctx.fillText('🏮 LANTERNFALL MAZE', 640, 76);
+  ctx.fillStyle = '#6b4a1f';
+  ctx.font = '700 19px Georgia, serif';
+  ctx.fillText('Carry the lantern. Find the key. Dodge the stone owls. Reach the golden gate.', 640, 110);
+
+  const label = (text, x, y) => {
+    ctx.fillStyle = '#8a5a1d';
+    ctx.font = '900 16px Verdana, sans-serif';
+    ctx.textAlign = 'left';
+    ctx.fillText(text, x, y);
+    ctx.textAlign = 'center';
+  };
+
+  // 1) Select character: eight named lantern keepers, four locked "Try it!".
+  label('SELECT CHARACTER', 92, 140);
   CHARACTERS.forEach((character, i) => {
-    const x = 250 + i * 200; const y = 186; const w = 180; const h = 168;
+    const x = 92 + i * 137; const y = 152; const w = 127; const h = 124;
     const chosen = game.character.id === character.id;
-    ctx.fillStyle = chosen ? '#fff3d6' : 'rgba(247,234,208,.92)';
-    roundRect(ctx, x, y, w, h, 18); ctx.fill();
-    ctx.strokeStyle = chosen ? '#f5b301' : '#b98d4f';
-    ctx.lineWidth = chosen ? 5 : 2.5; ctx.stroke();
-    drawKeeper(ctx, x + w / 2 - 14, y + 82, 92, character, 1, Math.sin(game.time * 3 + i) * 3, game.time);
+    ctx.fillStyle = chosen ? '#fff3d6' : '#fdf6e3';
+    roundRect(ctx, x, y, w, h, 16); ctx.fill();
+    ctx.strokeStyle = chosen ? '#f5b301' : '#c9a35f';
+    ctx.lineWidth = chosen ? 5 : 2.2; ctx.stroke();
+    ctx.setLineDash([6, 5]);
+    ctx.strokeStyle = 'rgba(146,104,52,.5)'; ctx.lineWidth = 1.6;
+    roundRect(ctx, x + 6, y + 6, w - 12, h - 12, 12); ctx.stroke();
+    ctx.setLineDash([]);
+    drawKeeper(ctx, x + w / 2 - 10, y + 58, 66, character, 1, Math.sin(game.time * 3 + i) * 2.4, game.time);
     ctx.fillStyle = '#3d2a10';
-    ctx.font = '800 18px Georgia, serif';
-    ctx.fillText(character.name, x + w / 2, y + h - 24);
+    ctx.font = '800 14.5px Georgia, serif';
+    ctx.fillText(character.name, x + w / 2, y + h - 16);
+    if (character.locked) {
+      ctx.fillStyle = '#16a34a';
+      roundRect(ctx, x + w - 58, y + 8, 50, 22, 11); ctx.fill();
+      ctx.fillStyle = '#ffffff';
+      ctx.font = '800 12px Verdana, sans-serif';
+      ctx.fillText('Try it!', x + w - 33, y + 20);
+      ctx.font = '15px Verdana, sans-serif';
+      ctx.fillText('🔒', x + 18, y + 20);
+    }
     game.buttons.push({ x, y, w, h, action: `character:${character.id}` });
   });
 
+  // 2) Select theme: recolours walls + decorations for the whole run.
+  label('SELECT THEME', 92, 300);
+  THEMES.forEach((theme, i) => {
+    const x = 92 + i * 172; const y = 312; const w = 162; const h = 88;
+    const chosen = game.theme.id === theme.id;
+    ctx.fillStyle = theme.floorA;
+    roundRect(ctx, x, y, w, h, 14); ctx.fill();
+    ctx.save();
+    roundRect(ctx, x, y, w, h, 14); ctx.clip();
+    ctx.strokeStyle = theme.hedgeTop; ctx.lineWidth = 11; ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(x + 14, y + 62); ctx.lineTo(x + 58, y + 62); ctx.lineTo(x + 58, y + 26);
+    ctx.lineTo(x + 108, y + 26); ctx.lineTo(x + 108, y + 62); ctx.lineTo(x + 148, y + 62);
+    ctx.stroke();
+    ctx.strokeStyle = theme.hedge; ctx.lineWidth = 6;
+    ctx.beginPath(); ctx.moveTo(x + 14, y + 62); ctx.lineTo(x + 148, y + 62); ctx.stroke();
+    ctx.restore();
+    ctx.strokeStyle = chosen ? '#f5b301' : '#c9a35f';
+    ctx.lineWidth = chosen ? 5 : 2.2;
+    roundRect(ctx, x, y, w, h, 14); ctx.stroke();
+    ctx.font = '21px Verdana, sans-serif';
+    ctx.fillText(theme.icon, x + w - 24, y + 24);
+    ctx.fillStyle = '#ffffff';
+    ctx.font = '800 16px Georgia, serif';
+    ctx.strokeStyle = 'rgba(0,0,0,.55)'; ctx.lineWidth = 3.5;
+    ctx.strokeText(theme.name, x + w / 2, y + h - 16);
+    ctx.fillText(theme.name, x + w / 2, y + h - 16);
+    game.buttons.push({ x, y, w, h, action: `theme:${theme.id}` });
+  });
+
+  // 3) Select size: scales every maze grid, shown for the chosen level.
+  label('SELECT SIZE', 792, 300);
+  SIZES.forEach((size, i) => {
+    const x = 792 + i * 132; const y = 312; const w = 122; const h = 88;
+    const chosen = game.size.id === size.id;
+    const dims = sizedLevel(LEVELS[game.levelIndex], size);
+    ctx.fillStyle = chosen ? '#fff3d6' : '#fdf6e3';
+    roundRect(ctx, x, y, w, h, 14); ctx.fill();
+    ctx.strokeStyle = chosen ? '#f5b301' : '#c9a35f';
+    ctx.lineWidth = chosen ? 5 : 2.2; ctx.stroke();
+    const cells = 3 + i * 2;
+    ctx.strokeStyle = '#2f9e6e'; ctx.lineWidth = 3.4; ctx.lineCap = 'round';
+    const gw = 66; const gh = 34; const gx = x + (w - gw) / 2; const gy = y + 10;
+    for (let c = 0; c <= cells; c++) {
+      ctx.beginPath(); ctx.moveTo(gx + (gw / cells) * c, gy); ctx.lineTo(gx + (gw / cells) * c, gy + gh); ctx.stroke();
+    }
+    for (let r = 0; r <= 2; r++) {
+      ctx.beginPath(); ctx.moveTo(gx, gy + (gh / 2) * r); ctx.lineTo(gx + gw, gy + (gh / 2) * r); ctx.stroke();
+    }
+    ctx.fillStyle = '#3d2a10';
+    ctx.font = '900 17px Georgia, serif';
+    ctx.fillText(size.name, x + w / 2, y + 60);
+    ctx.fillStyle = '#8a5a1d';
+    ctx.font = '700 14px Verdana, sans-serif';
+    ctx.fillText(`${dims.cols}×${dims.rows}`, x + w / 2, y + 78);
+    game.buttons.push({ x, y, w, h, action: `size:${size.id}` });
+  });
+
   // Level select: eight gardens, stars earned, locks on the unreached.
-  ctx.fillStyle = '#aebadd';
-  ctx.font = '800 16px Verdana, sans-serif';
-  ctx.fillText('EIGHT GARDENS — BIGGER, DARKER, BETTER GUARDED', 640, 392);
+  label('SELECT GARDEN', 92, 424);
   LEVELS.forEach((level, i) => {
-    const x = 190 + i * 114; const y = 414; const w = 102; const h = 92;
+    const x = 92 + i * 137; const y = 436; const w = 127; const h = 56;
     const unlocked = i < game.progress.unlocked;
     const chosen = game.levelIndex === i;
-    ctx.fillStyle = chosen ? '#16a34a' : unlocked ? '#2a3760' : 'rgba(71,85,105,.6)';
-    roundRect(ctx, x, y, w, h, 14); ctx.fill();
-    ctx.strokeStyle = chosen ? '#bbf7d0' : 'rgba(255,209,102,.5)';
-    ctx.lineWidth = 2.4; ctx.stroke();
+    ctx.fillStyle = chosen ? '#16a34a' : unlocked ? '#2a3760' : 'rgba(100,116,139,.55)';
+    roundRect(ctx, x, y, w, h, 13); ctx.fill();
+    ctx.strokeStyle = chosen ? '#bbf7d0' : 'rgba(185,141,79,.7)';
+    ctx.lineWidth = 2.2; ctx.stroke();
     ctx.fillStyle = '#ffffff';
-    ctx.font = '900 30px Verdana, sans-serif';
-    ctx.fillText(unlocked ? String(i + 1) : '🔒', x + w / 2, y + 30);
-    ctx.font = '700 11.5px Verdana, sans-serif';
-    ctx.fillText(level.name, x + w / 2, y + 58);
+    ctx.font = '900 21px Verdana, sans-serif';
+    ctx.fillText(unlocked ? `${i + 1}` : '🔒', x + 24, y + h / 2);
+    ctx.font = '700 11px Verdana, sans-serif';
+    ctx.textAlign = 'left';
+    ctx.fillText(level.name, x + 40, y + 20);
     const stars = game.progress.stars[i] || 0;
     ctx.fillStyle = '#ffd166';
-    ctx.font = '15px Verdana, sans-serif';
-    ctx.fillText(stars ? '★'.repeat(stars) : `${level.cols}×${level.rows}`, x + w / 2, y + 78);
+    ctx.font = '13px Verdana, sans-serif';
+    ctx.fillText(stars ? '★'.repeat(stars) : `${level.cols}×${level.rows}`, x + 40, y + 40);
+    ctx.textAlign = 'center';
     if (unlocked) game.buttons.push({ x, y, w, h, action: `level:${i}` });
   });
 
-  drawButton(ctx, game, 490, 532, 300, 68, '▶  START THE RUN', 'play', { primary: true, fontSize: 26 });
-  ctx.fillStyle = '#93a5cf';
-  ctx.font = '600 16px Verdana, sans-serif';
-  ctx.fillText('Keyboard + mouse + touch · fog shrinks each level · map fills as you walk · every run timed & counted', 640, 640);
-  ctx.fillText('Flare, hint, chalk, rewind and dash change your route — wrong turns cost time, steps and hearts.', 640, 668);
+  drawButton(ctx, game, 490, 510, 300, 62, '▶  START THE RUN', 'play', { primary: true, fontSize: 25 });
+  ctx.fillStyle = '#6b4a1f';
+  ctx.font = '600 15.5px Verdana, sans-serif';
+  ctx.fillText('Keyboard + mouse + touch · fog shrinks each level · map fills as you walk · every run timed & counted', 640, 600);
+  ctx.fillText('Flare, hint, chalk, rewind and dash change your route — wrong turns cost time, steps and hearts.', 640, 626);
   ctx.restore();
 }
 

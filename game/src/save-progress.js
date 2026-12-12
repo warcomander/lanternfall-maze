@@ -5,7 +5,7 @@
 const SAVE_KEY = 'lanternfall-maze-save-v1';
 
 export function loadProgress() {
-  const fallback = { unlocked: 1, stars: {}, bestSeconds: {}, character: 'fox', muted: false };
+  const fallback = { unlocked: 1, stars: {}, bestSeconds: {}, character: 'fox', theme: 'garden', size: 'classic', muted: false };
   try {
     const raw = window.localStorage.getItem(SAVE_KEY);
     if (!raw) return fallback;

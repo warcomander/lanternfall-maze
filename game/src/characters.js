@@ -49,14 +49,32 @@ export function drawKeeper(ctx, x, y, size, character, facing, bob, time) {
 
   // Ears by species.
   ctx.fillStyle = character.fur;
-  if (character.id === 'mouse') {
+  const earType = character.earType || character.id;
+  if (earType === 'long') {
+    for (const side of [-1, 1]) {
+      ctx.beginPath(); ctx.ellipse(side * s * 0.18, -s * 0.82, s * 0.11, s * 0.3, side * 0.18, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = character.ear;
+      ctx.beginPath(); ctx.ellipse(side * s * 0.18, -s * 0.82, s * 0.055, s * 0.2, side * 0.18, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = character.fur;
+    }
+  } else if (earType === 'floppy') {
+    for (const side of [-1, 1]) {
+      ctx.fillStyle = character.ear;
+      ctx.beginPath(); ctx.ellipse(side * s * 0.34, -s * 0.42, s * 0.13, s * 0.3, side * 0.35, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = character.fur;
+    }
+  } else if (earType === 'frog') {
+    for (const side of [-1, 1]) {
+      ctx.beginPath(); ctx.arc(side * s * 0.2, -s * 0.72, s * 0.13, 0, Math.PI * 2); ctx.fill();
+    }
+  } else if (earType === 'round') {
     for (const side of [-1, 1]) {
       ctx.beginPath(); ctx.arc(side * s * 0.26, -s * 0.62, s * 0.17, 0, Math.PI * 2); ctx.fill();
       ctx.fillStyle = character.ear;
       ctx.beginPath(); ctx.arc(side * s * 0.26, -s * 0.62, s * 0.1, 0, Math.PI * 2); ctx.fill();
       ctx.fillStyle = character.fur;
     }
-  } else if (character.id === 'owl') {
+  } else if (earType === 'tuft') {
     for (const side of [-1, 1]) {
       ctx.beginPath();
       ctx.moveTo(side * s * 0.12, -s * 0.62);
@@ -84,6 +102,12 @@ export function drawKeeper(ctx, x, y, size, character, facing, bob, time) {
   // Head, muzzle, eyes looking toward travel.
   ctx.fillStyle = character.fur;
   ctx.beginPath(); ctx.arc(0, -s * 0.46, s * 0.31, 0, Math.PI * 2); ctx.fill();
+  if (character.id === 'panda') {
+    ctx.fillStyle = '#333333';
+    for (const side of [-1, 1]) {
+      ctx.beginPath(); ctx.ellipse(side * s * 0.14, -s * 0.52, s * 0.1, s * 0.13, side * 0.4, 0, Math.PI * 2); ctx.fill();
+    }
+  }
   ctx.fillStyle = character.belly;
   ctx.beginPath(); ctx.ellipse(facing * s * 0.08, -s * 0.34, s * 0.19, s * 0.14, 0, 0, Math.PI * 2); ctx.fill();
   ctx.fillStyle = '#2b1c12';

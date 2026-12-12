@@ -3,7 +3,7 @@
 // fog/minimap reveal grows, and timer/score/stars behave. Run: npm test
 
 import assert from 'node:assert/strict';
-import { LEVELS, levelSeed } from '../game/src/levels.js';
+import { LEVELS, CHARACTERS, THEMES, SIZES, sizedLevel, levelSeed } from '../game/src/levels.js';
 import { generateMaze, neighboursOf } from '../game/src/maze-generator.js';
 import { bfsPath, bfsDistances, blockedDoorEdges, optimalRunSteps, starsForRun, scoreForRun } from '../game/src/pathfinding.js';
 import { revealAround, cellVisibility } from '../game/src/fog-and-minimap.js';
@@ -89,5 +89,25 @@ ok(starsForRun(200, 50, 400, 60) === 1, 'lost run still earns 1 star');
 const rich = scoreForRun({ steps: 50, optimal: 50, seconds: 40, gems: 5, toolCosts: 0, heartsLeft: 3 });
 const poor = scoreForRun({ steps: 150, optimal: 50, seconds: 300, gems: 0, toolCosts: 140, heartsLeft: 1 });
 ok(rich > poor && poor >= 100, `score rewards clean runs (${rich} > ${poor})`);
+
+// Menu options are real: 8 named keepers (4 locked "Try it!"), 4 themes
+// with distinct wall/deco palettes, 3 sizes that all stay solvable.
+ok(CHARACTERS.length === 8 && CHARACTERS.every((c) => c.name), '8 named lantern keepers');
+ok(CHARACTERS.filter((c) => c.locked).length === 4, '4 locked Try-it keepers');
+ok(THEMES.length === 4 && new Set(THEMES.map((th) => th.hedgeTop)).size === 4, '4 themes, distinct wall colours');
+ok(new Set(THEMES.map((th) => th.deco)).size === 4, '4 themes, distinct decorations');
+for (const size of SIZES) {
+  for (const levelIndex of [0, 2, 4, 7]) {
+    const level = sizedLevel(LEVELS[levelIndex], size);
+    const maze = generateMaze(level, levelSeed(levelIndex, 7));
+    const tag = `${size.id} L${levelIndex + 1} ${level.cols}x${level.rows}`;
+    ok(maze.cols === level.cols && maze.rows === level.rows, `${tag}: grid scaled`);
+    ok(maze.doors.size === level.doors && maze.keys.length === level.doors, `${tag}: doors+keys placed`);
+    ok(Number.isFinite(optimalRunSteps(maze)), `${tag}: solvable with keys`);
+    ok(bfsPath(maze, maze.start, maze.exit, new Set()), `${tag}: exit reachable`);
+  }
+}
+ok(sizedLevel(LEVELS[7], SIZES[0]).cols < LEVELS[7].cols, 'cozy shrinks the grid');
+ok(sizedLevel(LEVELS[7], SIZES[2]).cols > LEVELS[7].cols, 'grand grows the grid');
 
 console.log(`WINTEST PASS — ${checks} checks, 8 levels x 5 seeds solvable with keys/doors/sentinels`);
